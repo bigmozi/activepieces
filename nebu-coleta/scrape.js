@@ -33,9 +33,11 @@ const max = parseInt(process.argv[4] || '60');
           if (!m) return { h1: '', nomatch: true };
           const t = s => { const e = m.querySelector(s); return e ? (e.getAttribute('aria-label') || e.innerText) : ''; };
           const web = m.querySelector('a[data-item-id="authority"]');
-          const img = [...m.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).find(l => /^\d,\d estrelas\s+[\d.]+ (coment|avalia)/.test(l)) || '';
-          const mm = img.match(/^(\d,\d) estrelas\s+([\d.]+)/);
-          return { h1: m.getAttribute('aria-label'), addr: t('button[data-item-id="address"]'), phone: t('button[data-item-id^="phone"]'), web: web ? web.href : '', rating: mm ? mm[1] : '', reviews: mm ? mm[2] : '' };
+          const f = m.querySelector('div.F7nice');
+          const ratingEl = f ? f.querySelector('span[aria-hidden="true"]') : null;
+          const countEl = f ? f.querySelector('span[aria-label*="coment"], span[aria-label*="avalia"]') : null;
+          const mm = [ratingEl ? ratingEl.innerText : '', countEl ? (countEl.getAttribute('aria-label').match(/[\d.]+/) || [''])[0] : ''];
+          return { h1: m.getAttribute('aria-label'), addr: t('button[data-item-id="address"]'), phone: t('button[data-item-id^="phone"]'), web: web ? web.href : '', rating: mm[0], reviews: mm[1] };
         }, c.name);
         out.push({ cardName: c.name, kind, ...d });
       } catch (e) { out.push({ cardName: c.name, kind, err: e.message.slice(0, 80) }); }
